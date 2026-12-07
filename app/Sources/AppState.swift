@@ -170,6 +170,10 @@ final class AppState: ObservableObject {
                 }
                 if let audio = long ?? allRecordings.first(where: { hasTranscript($0) }) {
                     route = .meeting(audio)
+                    // `--chat-draft текст` кладёт вопрос в поле чата этой встречи.
+                    if let draft = args.firstIndex(of: "--chat-draft"), draft + 1 < args.count {
+                        ChatStore.model(for: audio).input = args[draft + 1]
+                    }
                 }
             default: route = .new
             }

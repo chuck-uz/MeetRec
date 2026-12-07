@@ -7,6 +7,12 @@ Russian version: [CHANGELOG.md](CHANGELOG.md).
 
 ## [Unreleased]
 
+### Fixed
+- **Chat keeps your question when you switch meetings.** The draft in the question field,
+  the conversation and an answer still being written are kept per meeting while the app
+  is running.
+- **Text in the question field is vertically centred** instead of sitting at the bottom.
+
 ## [1.23.1] — 2026-11-20
 
 ### Added

@@ -83,7 +83,7 @@ struct MeetingView: View {
     let audio: URL
     let duration: Double?
 
-    @StateObject private var chat = ChatViewModel()
+    @ObservedObject private var chat: ChatViewModel
     @StateObject private var player = PlayerModel()
     @AppStorage("transcriptPaneVisible") private var paneVisible = true
     @State private var tab: Tab = .summary
@@ -92,6 +92,12 @@ struct MeetingView: View {
     @State private var summary: String?
     @State private var captions: String?
     @State private var speakers: [AppState.SpeakerInfo] = []
+
+    init(audio: URL, duration: Double?) {
+        self.audio = audio
+        self.duration = duration
+        chat = ChatStore.model(for: audio)
+    }
 
     private enum Tab: String { case summary = "Итоги и чат", transcript = "Расшифровка", captions = "Субтитры" }
     private enum PaneTab: String, CaseIterable { case transcript = "Расшифровка", speakers = "Говорящие" }
@@ -122,10 +128,8 @@ struct MeetingView: View {
         }
         .task(id: reloadKey) { await reload() }
         .onAppear { player.load(audio) }
-        .onDisappear {
-            player.unload()
-            chat.stop()
-        }
+        // Чат не останавливаем: ответ допишется, пока открыта другая встреча (ChatStore).
+        .onDisappear { player.unload() }
     }
 
     private var reloadKey: String {
@@ -350,6 +354,9 @@ struct MeetingView: View {
                     .textFieldStyle(.plain)
                     .font(.system(size: 14))
                     .lineLimit(1...6)
+                    // Строка текста ниже кнопки отправки: добираем высоту, чтобы одна строка
+                    // стояла по центру поля, а кнопка при переносах оставалась внизу.
+                    .padding(.vertical, 2.5)
                     .disabled(!LLM.available)
                     .onSubmit { chat.send() }
                 if chat.isGenerating {

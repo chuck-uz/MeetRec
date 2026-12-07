@@ -27,11 +27,14 @@ final class ChatViewModel: ObservableObject {
     ]
 
     func open(transcript url: URL) {
-        guard url != transcriptURL else { return }
-        stop()
-        transcriptURL = url
-        messages = []
-        status = nil
+        // Та же встреча (вернулись к ней или обновилась расшифровка): переписка и черновик
+        // остаются, перечитываем только текст.
+        if url != transcriptURL {
+            stop()
+            transcriptURL = url
+            messages = []
+            status = nil
+        }
         transcript = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
         // Страховка от сверхдлинных транскриптов (контекст 16К токенов):
         // обрезаем середину, сохраняя начало и конец.
@@ -103,5 +106,19 @@ final class ChatViewModel: ObservableObject {
         generation = nil
         isGenerating = false
         status = nil
+    }
+}
+
+/// Чаты по встречам на время работы приложения: вопрос, набранный в поле, переписка и
+/// ответ, который ещё пишется, переживают переключение на другую встречу.
+@MainActor
+enum ChatStore {
+    private static var models: [URL: ChatViewModel] = [:]
+
+    static func model(for audio: URL) -> ChatViewModel {
+        if let model = models[audio] { return model }
+        let model = ChatViewModel()
+        models[audio] = model
+        return model
     }
 }
