@@ -7,6 +7,8 @@ Russian version: [CHANGELOG.md](CHANGELOG.md).
 
 ## [Unreleased]
 
+## [1.23.2] — 2026-12-07
+
 ### Fixed
 - **Chat keeps your question when you switch meetings.** The draft in the question field,
   the conversation and an answer still being written are kept per meeting while the app
